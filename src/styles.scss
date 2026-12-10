@@ -1,0 +1,16 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* Reduced motion (Requirement 15.6): disable non-essential animations and transitions app-wide.
+   Global rules apply inside component-scoped styles too, hence the !important. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

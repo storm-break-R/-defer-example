@@ -1,0 +1,43 @@
+{
+  "name": "angular-defer-playground",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --no-hmr",
+    "build": "ng build --stats-json",
+    "build:demo": "ng build --configuration production --stats-json && node scripts/build-manifest.mjs",
+    "verify:chunks": "node scripts/verify-chunks.mjs",
+    "demo": "npm run build:demo && npx --yes http-server dist/angular-defer-playground/browser -p 4300 -c-1",
+    "watch": "ng build --watch --configuration development",
+    "lint": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "ng test"
+  },
+  "private": true,
+  "packageManager": "npm@11.18.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "canvas-confetti": "^1.9.4",
+    "chart.js": "^4.6.3",
+    "gsap": "^3.15.1",
+    "lottie-web": "^5.13.0",
+    "marked": "^18.4.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@types/canvas-confetti": "^1.9.0",
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

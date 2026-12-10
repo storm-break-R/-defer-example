@@ -1,0 +1,49 @@
+<div class="layout">
+  <main class="demo-column" data-testid="demo-column">
+    <app-sw-notices />
+    <app-controls-bar />
+    @for (section of sections; track section.id) {
+      <section class="demo-section-group" [id]="'section-' + section.id" [attr.data-section-id]="section.id">
+        <h2>{{ section.title }}</h2>
+        <p>{{ section.summary }}</p>
+        @if (section.id === 'basics') {
+          <app-basics-section />
+        }
+        @if (section.id === 'triggers') {
+          <app-triggers-section />
+        }
+        @if (section.id === 'viewport-when') {
+          <app-viewport-when-section />
+        }
+        @if (section.id === 'prefetch') {
+          <app-prefetch-section />
+        }
+        @if (section.id === 'nested') {
+          <app-nested-section />
+        }
+        @if (section.id === 'pitfalls') {
+          <app-pitfalls-section />
+        }
+        @if (section.id === 'advanced') {
+          <app-advanced-demos />
+          <app-info-cards />
+        }
+      </section>
+    }
+  </main>
+  <aside class="stats-column" data-testid="stats-column" [class.open]="panelOpen()" aria-label="Download statistics">
+    <button
+      type="button"
+      class="panel-toggle"
+      data-testid="panel-toggle"
+      [attr.aria-expanded]="panelOpen()"
+      aria-controls="stats-panel-body"
+      (click)="togglePanel()"
+    >
+      Stats {{ panelOpen() ? 'â–¼' : 'â–²' }}
+    </button>
+    <div class="panel-body" id="stats-panel-body">
+      <app-stats-panel />
+    </div>
+  </aside>
+</div>
