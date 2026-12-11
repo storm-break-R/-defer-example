@@ -31,7 +31,7 @@
       </section>
     }
   </main>
-  <aside class="stats-column" data-testid="stats-column" [class.open]="panelOpen()" aria-label="Download statistics">
+  <aside #statsColumn class="stats-column" data-testid="stats-column" [class.open]="panelOpen()" aria-label="Download statistics">
     <button
       type="button"
       class="panel-toggle"
@@ -47,3 +47,4 @@
     </div>
   </aside>
 </div>
+

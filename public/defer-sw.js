@@ -95,6 +95,19 @@
 
     scope.addEventListener('message', function (event) {
       var data = event.data;
+      if (data && data.type === 'clear-broken') {
+        // Clear the broken selection (keep the delay), persist, then acknowledge.
+        config = { delayMs: config.delayMs, broken: [] };
+        restored = Promise.resolve();
+        event.waitUntil(
+          persist()
+            .catch(function () {})
+            .then(function () {
+              return broadcast({ type: 'cleared' });
+            })
+        );
+        return;
+      }
       if (!data || data.type !== 'config') return;
       config = normalizeConfig(data);
       restored = Promise.resolve();

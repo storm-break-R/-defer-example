@@ -271,6 +271,23 @@ Tasks marked with `*` are optional (property-based tests). All work happens in t
   - Run the lint script, `ng test`, the production build, `build:demo` and `verify:chunks`. Confirm all pass. Ask the user if questions arise.
   - _Requirements: 17.7, 18.1_
 
+- [x] 21. Apply the requirement clarifications
+  - [x] 21.1 Restore the Stats Panel when it becomes hidden
+    - In `LayoutShell`, detect when the Stats Panel leaves the viewport during Demo_Column scrolling (for example with an `IntersectionObserver`) and scroll or re-render it back into view. Add a test for the restore behavior.
+    - _Requirements: 1.3_
+  - [x] 21.2 Prefer the Performance API size for duplicate files
+    - In the `reduce` function, when the Performance API and the Service Worker report different sizes for the same file, keep the Performance API size and count the file once. Add an example test with conflicting sizes.
+    - _Requirements: 3.4_
+  - [x] 21.3 Keep the `prefetched` label after render
+    - Confirm the reducer and `StatsPanel` keep the `prefetched` flag when the chunk's content is later rendered. Fix it if the flag is cleared, and add an example test.
+    - _Requirements: 2.6_
+  - [x] 21.4 Wait for the Service Worker to confirm the broken-chunk clear before reload
+    - In the reset flow, send the clear message through `SwBridgeService`, wait for the Service Worker's acknowledgement, then reload. The Service Worker must reply after clearing. Handle a missing Service Worker so reset still reloads. Add a test that the reload happens only after the acknowledgement.
+    - _Requirements: 5.6_
+  - [x] 21.5 Make the Lifecycle Stepper show the latest received state
+    - Confirm `DeferStateService` records the most recently received state per demo, including a late state from a destroyed defer block instance, and the stepper highlights it. Fix it if stale states are ignored, and add an example test for out-of-order arrival.
+    - _Requirements: 7.4_
+
 ## Notes
 
 - Tasks marked with `*` are optional property-based tests. Each maps to one property in the design and runs at least 100 iterations with `fast-check`.
@@ -297,7 +314,8 @@ Tasks marked with `*` are optional (property-based tests). All work happens in t
     { "id": 11, "tasks": ["17"] },
     { "id": 12, "tasks": ["18.1", "18.2", "18.3"] },
     { "id": 13, "tasks": ["19.1", "19.2"] },
-    { "id": 14, "tasks": ["20"] }
+    { "id": 14, "tasks": ["20"] },
+    { "id": 15, "tasks": ["21.1", "21.2", "21.3", "21.4", "21.5"] }
   ]
 }
 ```

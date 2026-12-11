@@ -1,4 +1,4 @@
-﻿import { Component, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { SECTIONS } from './section-registry';
 import { StatsPanel } from './stats-panel';
 import { ControlsBar } from './controls-bar';
@@ -20,8 +20,31 @@ import { PitfallsSection } from '../sections/pitfalls/pitfalls-section';
 export class LayoutShell {
   protected readonly sections = SECTIONS;
   protected readonly panelOpen = signal(false);
+  private readonly statsColumn = viewChild.required<ElementRef<HTMLElement>>('statsColumn');
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') return;
+      const column = this.statsColumn().nativeElement;
+      const observer = new IntersectionObserver((entries) => {
+        const last = entries[entries.length - 1];
+        if (last && !last.isIntersecting) {
+          this.restoreStatsPanel(column);
+        }
+      });
+      observer.observe(column);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  /** Requirement 1.3: bring a hidden Stats_Panel back into the viewport. */
+  private restoreStatsPanel(column: HTMLElement): void {
+    column.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
 
   protected togglePanel(): void {
     this.panelOpen.update((open) => !open);
   }
 }
+

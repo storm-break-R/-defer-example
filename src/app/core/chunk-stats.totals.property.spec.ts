@@ -81,22 +81,25 @@ describe('Property 1: Totals count each file once', () => {
     fc.assert(
       fc.property(scenario, ([specs, events]) => {
         const state = run(events);
-        // Service Worker bytes take precedence over Performance sizes.
-        const expected = specs.reduce((sum, f) => sum + (f.swBytes ?? f.perfBytes ?? 0), 0);
+        // Performance sizes take precedence over Service Worker bytes (Requirement 3.4).
+        const expected = specs.reduce((sum, f) => sum + (f.perfBytes ?? f.swBytes ?? 0), 0);
         return Object.keys(state.records).length === specs.length && total(state) === expected;
       }),
       { numRuns: 100 },
     );
   });
 
-  it('example: the same file seen by both sources is counted once', () => {
-    const events: StatsEvent[] = [
-      { source: 'perf', entry: { name: BASE + 'a.js?x=1', startTime: 1, responseEnd: 5, decodedBodySize: 900, encodedBodySize: 300, transferSize: 350 } },
-      { source: 'sw', msg: { type: 'end', url: BASE + 'a.js', t: 5, bytes: 300, durationMs: 4 } },
-    ];
-    const s = run(events);
-    if (Object.keys(s.records).length !== 1 || total(s) !== 300) {
-      throw new Error(`unexpected total ${total(s)}`);
+  it('example: conflicting sizes for the same file keep the Performance size and count it once, in either order', () => {
+    const perf: StatsEvent = {
+      source: 'perf',
+      entry: { name: BASE + 'a.js?x=1', startTime: 1, responseEnd: 5, decodedBodySize: 900, encodedBodySize: 300, transferSize: 350 },
+    };
+    const sw: StatsEvent = { source: 'sw', msg: { type: 'end', url: BASE + 'a.js', t: 5, bytes: 300, durationMs: 4 } };
+    for (const events of [[perf, sw], [sw, perf]]) {
+      const s = run(events);
+      if (Object.keys(s.records).length !== 1 || total(s) !== 900) {
+        throw new Error(`unexpected total ${total(s)}`);
+      }
     }
   });
 });

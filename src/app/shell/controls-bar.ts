@@ -156,12 +156,17 @@ export class ControlsBar {
     this.send();
   }
 
-  protected reset(): void {
+  protected async reset(): Promise<void> {
     const next = resetControls({ delayMs: this.delayMs(), broken: this.broken(), stats: this.stats.state() });
     this.stats.reset();
     this.broken.set([...next.broken]);
     this.delayMs.set(next.delayMs);
     this.send();
+    try {
+      await this.bridge.clearBroken();
+    } catch {
+      // reset must still reload without a working Service Worker
+    }
     this.reload();
   }
 

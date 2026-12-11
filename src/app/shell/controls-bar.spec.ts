@@ -20,15 +20,17 @@ describe('ControlsBar', () => {
   let setConfig: ReturnType<typeof vi.fn>;
   let reset: ReturnType<typeof vi.fn>;
   let reload: ReturnType<typeof vi.fn>;
+  let clearBroken: ReturnType<typeof vi.fn>;
 
   async function render(manifest: unknown) {
     setConfig = vi.fn();
     reset = vi.fn();
     reload = vi.fn();
+    clearBroken = vi.fn(() => Promise.resolve());
     await TestBed.configureTestingModule({
       imports: [ControlsBar],
       providers: [
-        { provide: SwBridgeService, useValue: { setConfig, supported: signal(true) } },
+        { provide: SwBridgeService, useValue: { setConfig, clearBroken, supported: signal(true) } },
         { provide: ChunkStatsService, useValue: { reset, state: signal(EMPTY_STATS_STATE) } },
         { provide: ChunkManifestService, useValue: { manifest: signal(manifest) } },
         { provide: PAGE_RELOAD, useValue: reload },
@@ -90,6 +92,18 @@ describe('ControlsBar', () => {
     expect(setConfig).toHaveBeenLastCalledWith({ delayMs: 3000, broken: [] });
     expect(localStorage.getItem(DELAY_STORAGE_KEY)).toBe('3000');
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reset reloads only after the Service Worker acknowledges the clear', async () => {
+    const { fixture, el } = await render(MANIFEST);
+    let ack!: () => void;
+    clearBroken.mockImplementation(() => new Promise<void>((r) => (ack = r)));
+    (el.querySelector('[data-testid="reset-button"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(clearBroken).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+    ack();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 });
 

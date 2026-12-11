@@ -1285,6 +1285,98 @@
         "chatSessionId": "sess_9d818ac1-fdec-4d59-960f-6e7987f81114",
         "timestamp": 1796887213034
       }
+    ],
+    "21.1 Restore the Stats Panel when it becomes hidden": [
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986624782
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986631309
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986894277
+      }
+    ],
+    "21.2 Prefer the Performance API size for duplicate files": [
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986624998
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986634419
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986895091
+      }
+    ],
+    "21.3 Keep the `prefetched` label after render": [
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986625266
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986638882
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986895858
+      }
+    ],
+    "21.4 Wait for the Service Worker to confirm the broken-chunk clear before reload": [
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986625457
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986639084
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986896659
+      }
+    ],
+    "21.5 Make the Lifecycle Stepper show the latest received state": [
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986625679
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986639548
+      },
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986897252
+      }
+    ],
+    "21. Apply the requirement clarifications": [
+      {
+        "executionId": "22e49951-52d0-4636-9c0e-f179cb9654d4",
+        "chatSessionId": "sess_0b1cff66-2b2e-4e57-aa5b-db0573920771",
+        "timestamp": 1796986897458
+      }
     ]
   }
 }

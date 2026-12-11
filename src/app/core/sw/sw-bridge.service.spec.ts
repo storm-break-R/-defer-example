@@ -67,6 +67,26 @@ describe('SwBridgeService', () => {
     });
   });
 
+  it('clearBroken resolves only after the worker sends "cleared"', async () => {
+    const c = new FakeContainer();
+    c.controller = { postMessage: vi.fn() };
+    const bridge = setup(c);
+    await bridge.start();
+    let resolved = false;
+    const p = bridge.clearBroken().then(() => (resolved = true));
+    expect(c.controller.postMessage).toHaveBeenCalledWith({ type: 'clear-broken' });
+    await Promise.resolve();
+    expect(resolved).toBe(false);
+    c.emit('message', { data: { type: 'cleared' } });
+    await p;
+    expect(resolved).toBe(true);
+  });
+
+  it('clearBroken resolves immediately without a worker', async () => {
+    const bridge = setup(null);
+    await expect(bridge.clearBroken()).resolves.toBeUndefined();
+  });
+
   it('forwards worker messages to ChunkStatsService.ingest and ignores others', async () => {
     const c = new FakeContainer();
     const bridge = setup(c);

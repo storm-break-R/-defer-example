@@ -69,4 +69,40 @@ describe('LayoutShell', () => {
       'src/app/sections/basics/defer-block-behavior-manual.spec.ts',
     );
   });
-});
+
+  it('restores the stats panel into view when it becomes hidden', async () => {
+    const original = globalThis.IntersectionObserver;
+    const callbacks = new Map<Element, IntersectionObserverCallback>();
+    class FakeObserver {
+      constructor(private readonly cb: IntersectionObserverCallback) {}
+      observe(el: Element) {
+        callbacks.set(el, this.cb);
+      }
+      disconnect() {}
+      unobserve() {}
+      takeRecords() {
+        return [];
+      }
+    }
+    globalThis.IntersectionObserver = FakeObserver as unknown as typeof IntersectionObserver;
+    try {
+      const fixture = await render();
+      const column = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="stats-column"]',
+      ) as HTMLElement;
+      const scrollSpy = vi.fn();
+      column.scrollIntoView = scrollSpy;
+      const callback = callbacks.get(column);
+      expect(callback).toBeDefined();
+
+      callback!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      expect(scrollSpy).not.toHaveBeenCalled();
+
+      callback!([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver);
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.IntersectionObserver = original;
+    }
+  });});
+
+

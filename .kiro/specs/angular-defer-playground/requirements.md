@@ -41,6 +41,7 @@ A Service Worker observes chunk requests so the app can report download progress
 1. THE Layout_Shell SHALL render the Demo_Column on the left and the Stats_Panel on the right.
 2. THE Demo_Column SHALL scroll vertically as a single page containing all Demo_Sections in learning order.
 3. WHILE the user scrolls the Demo_Column, THE Stats_Panel SHALL remain visible in the viewport.
+   - IF the Stats_Panel becomes hidden while the user scrolls the Demo_Column, THEN THE Layout_Shell SHALL restore the Stats_Panel to the viewport.
 4. WHILE the viewport width is below the small-screen breakpoint, THE Layout_Shell SHALL present the Stats_Panel as a collapsible bar fixed to the bottom of the viewport.
 5. THE Layout_Shell SHALL order the Demo_Sections from basic concepts to advanced concepts.
 
@@ -56,6 +57,7 @@ A Service Worker observes chunk requests so the app can report download progress
 4. WHEN a chunk download completes, THE Stats_Panel SHALL add the chunk to the downloaded files list and update the total size.
 5. WHEN a chunk download completes, THE Stats_Panel SHALL show the Initial_Bundle size next to the combined size of all downloaded Deferred_Chunks.
 6. WHEN a Deferred_Chunk is downloaded before its content is rendered, THE Stats_Panel SHALL label that chunk as "prefetched".
+   - WHEN a chunk labeled "prefetched" is later rendered, THE Stats_Panel SHALL keep the "prefetched" label.
 7. WHILE no chunk is downloading, THE Stats_Panel SHALL display an idle indicator in place of the current-chunk area.
 
 ### Requirement 3: Initial load statistics
@@ -68,6 +70,7 @@ A Service Worker observes chunk requests so the app can report download progress
 2. THE Chunk_Stats_Service SHALL read already-completed resource entries with `performance.getEntriesByType('resource')`.
 3. THE Chunk_Stats_Service SHALL subscribe to new resource entries with a `PerformanceObserver` configured with `buffered: true`.
 4. WHEN the same file is reported by both the Performance API and the Service_Worker, THE Chunk_Stats_Service SHALL count the file only once in the total size.
+   - WHEN the Performance API and the Service_Worker report different size values for the same file, THE Chunk_Stats_Service SHALL use the size reported by the Performance API.
 5. THE Stats_Panel SHALL mark the files in the Initial_Bundle as "initial" to distinguish them from Deferred_Chunks.
 
 ### Requirement 4: Service Worker download tracking
@@ -97,6 +100,7 @@ A Service Worker observes chunk requests so the app can report download progress
 4. THE Controls_Bar SHALL provide a "break this chunk" toggle for each Heavy_Component chunk.
 5. IF a chunk is marked as broken, THEN THE Service_Worker SHALL answer requests for that chunk with an HTTP 500 response.
 6. WHEN the user activates the reset button, THE Playground_App SHALL clear the recorded statistics, clear the broken-chunk selection, and reload the page.
+   - WHEN the user activates the reset button, THE Playground_App SHALL reload the page only after the Service_Worker confirms that the broken-chunk selection is cleared.
 7. WHEN the user activates the reset button, THE Playground_App SHALL preserve the configured delay value.
 8. THE Controls_Bar SHALL show the current delay value and the list of chunks currently marked as broken.
 
@@ -123,6 +127,7 @@ A Service Worker observes chunk requests so the app can report download progress
 2. THE Demo_Section SHALL display a "What to notice" note describing what to look for in the demo and in the Stats_Panel.
 3. THE Demo_Section SHALL display a Lifecycle_Stepper showing the states placeholder, loading, complete, and error.
 4. WHEN the Defer_State_Service receives a new state for a Demo_Section, THE Lifecycle_Stepper SHALL highlight that state.
+   - WHEN the Defer_State_Service receives states in any order, including a state from a destroyed defer block instance, THE Lifecycle_Stepper SHALL highlight the most recently received state.
 5. THE Playground_App SHALL report states by placing the Defer_State_Directive in the placeholder, loading, error, and main blocks of each demo.
 6. WHEN the user activates the "Reset this demo" control, THE Demo_Section SHALL destroy and re-create its `@defer` block so the demo can run again.
 7. THE Demo_Section SHALL state that the content of `@placeholder`, `@loading`, and `@error` blocks is loaded eagerly with the Initial_Bundle.

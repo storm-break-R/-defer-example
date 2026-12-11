@@ -69,6 +69,17 @@ describe('defer-sw wiring', () => {
     expect(t.calls.claim).toBe(1);
   });
 
+  it('clear-broken clears the broken set, keeps the delay and acknowledges', async () => {
+    const t = makeScope();
+    const sw = wiring.setup(t.scope, core);
+    await Promise.all(
+      dispatch(t.handlers['message'], { data: { type: 'config', delayMs: 250, broken: ['a.js'] } }).waits,
+    );
+    await Promise.all(dispatch(t.handlers['message'], { data: { type: 'clear-broken' } }).waits);
+    expect(sw.getConfig()).toEqual({ delayMs: 250, broken: [] });
+    expect(t.posted).toContainEqual({ type: 'cleared' });
+  });
+
   it('message stores config and persists it to cache', async () => {
     const t = makeScope();
     const sw = wiring.setup(t.scope, core);

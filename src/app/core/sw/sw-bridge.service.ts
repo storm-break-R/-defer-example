@@ -22,6 +22,9 @@ export interface SwConfig {
   broken: string[];
 }
 
+/** Upper bound for waiting on the worker's "cleared" acknowledgement. */
+const CLEAR_ACK_TIMEOUT_MS = 2000;
+
 const SW_MESSAGE_TYPES = ['start', 'progress', 'end', 'fail'];
 
 /**
@@ -41,6 +44,7 @@ export class SwBridgeService {
   private config: SwConfig = { delayMs: 0, broken: [] };
   private started = false;
   private registration: ServiceWorkerRegistration | null = null;
+  private readonly clearWaiters: (() => void)[] = [];
 
   /** False when the browser has no Service Worker support or registration failed. */
   readonly supported = this._supported.asReadonly();
@@ -61,6 +65,12 @@ export class SwBridgeService {
     }
 
     sw.addEventListener('message', (e: MessageEvent) => {
+      const raw = e.data as { type?: string } | undefined;
+      if (raw && typeof raw === 'object' && raw.type === 'cleared') {
+        const waiting = this.clearWaiters.splice(0);
+        waiting.forEach((resolve) => resolve());
+        return;
+      }
       const data = e.data as SwToPage | undefined;
       if (data && typeof data === 'object' && SW_MESSAGE_TYPES.includes(data.type)) {
         this.stats.ingest(data);
@@ -86,6 +96,33 @@ export class SwBridgeService {
   setConfig(config: SwConfig): void {
     this.config = { delayMs: config.delayMs, broken: [...config.broken] };
     this.sendConfig();
+  }
+
+  /**
+   * Asks the worker to clear its broken-chunk selection and resolves once it
+   * acknowledges. Resolves immediately when there is no worker to ask, and after
+   * a timeout if the acknowledgement never arrives.
+   */
+  clearBroken(timeoutMs = CLEAR_ACK_TIMEOUT_MS): Promise<void> {
+    this.config = { ...this.config, broken: [] };
+    const target = this.container?.controller ?? this.registration?.active ?? null;
+    if (!target) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const done = () => {
+        clearTimeout(timer);
+        const i = this.clearWaiters.indexOf(done);
+        if (i !== -1) this.clearWaiters.splice(i, 1);
+        resolve();
+      };
+      this.clearWaiters.push(done);
+      timer = setTimeout(done, timeoutMs);
+      try {
+        target.postMessage({ type: 'clear-broken' });
+      } catch {
+        done();
+      }
+    });
   }
 
   private sendConfig(): void {

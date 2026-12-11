@@ -38,7 +38,7 @@ export interface ChunkRecord {
   compressed: boolean;
   prefetched: boolean;
   seenBy: ('sw' | 'perf')[];
-  /** Bytes counted by the Service Worker `end` event; takes precedence over Performance sizes. */
+  /** Bytes counted by the Service Worker `end` event; used for size only when Performance has no size. */
   swBytes: number | null;
 }
 
@@ -140,7 +140,8 @@ function applySw(r: ChunkRecord, msg: SwToPage): void {
       r.endedAt = msg.t;
       if (r.status !== 'failed') {
         r.status = 'done';
-        r.sizeBytes = msg.bytes;
+        // Keep a non-zero Performance size if one was already recorded (task 21.2).
+        if (!(r.seenBy.includes('perf') && (r.sizeBytes ?? 0) > 0)) r.sizeBytes = msg.bytes;
       }
       break;
     case 'fail':
@@ -161,11 +162,10 @@ function applyPerf(r: ChunkRecord, e: PerfEntryLike): void {
   }
   if (r.status === 'failed') return;
   r.status = 'done';
-  if (r.swBytes === null) {
-    // Size basis (see task 4.8): Service Worker end bytes win, else Performance sizes.
-    r.sizeBytes = perfSize(e);
-    r.endedAt = e.responseEnd;
-  }
+  // Size basis (task 21.2): a non-zero Performance size wins over the Service Worker bytes.
+  const size = perfSize(e);
+  if (r.swBytes === null || size > 0) r.sizeBytes = size;
+  if (r.swBytes === null) r.endedAt = e.responseEnd;
 }
 
 function classify(r: ChunkRecord, ctx: StatsContext, history: Record<string, StateHistoryEntry[]>): void {
@@ -202,8 +202,10 @@ function classify(r: ChunkRecord, ctx: StatsContext, history: Record<string, Sta
  * - For SW-served responses the Service Worker `end.bytes` (decoded bytes, because
  *   fetch() already decodes content-encoding) equalled `decodedBodySize` and
  *   `encodedBodySize` exactly (144568 in every run). `transferSize` was 0.
- *   Performance did NOT report zero sizes, so no change to the preference order was needed:
- *   SW bytes win, Performance `decodedBodySize || encodedBodySize || transferSize` is the fallback.
+ *   Size selection (task 21.2, Requirement 3.4): when both sources report a file, the
+ *   Performance size (`decodedBodySize || encodedBodySize || transferSize`) wins regardless of
+ *   event order, and the file is counted once. The SW `end` bytes are used only when no
+ *   non-zero Performance size is available.
  * - Caveat: for SW-served entries encodedBodySize === decodedBodySize, so `compressed`
  *   cannot be inferred from them, and `transferBytes` mirrors the decoded size. The
  *   perfSize fallback chain still guards against zeros (e.g. cross-origin entries).

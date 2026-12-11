@@ -50,6 +50,24 @@ describe('LifecycleStepper', () => {
     expect(active.length).toBe(1);
     expect(active[0].getAttribute('data-state')).toBe('complete');
   });
+
+  it('highlights the most recently received state even when it arrives out of order', async () => {
+    await TestBed.configureTestingModule({ imports: [StepperHost] }).compileComponents();
+    const svc = TestBed.inject(DeferStateService);
+    const fixture = TestBed.createComponent(StepperHost);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    svc.report('d1', 'complete', 10);
+    // Late report (earlier timestamp) from a destroyed defer block instance.
+    svc.report('d1', 'loading', 5);
+    await fixture.whenStable();
+
+    expect(svc.current('d1')).toBe('loading');
+    const active = el.querySelectorAll('.step.active');
+    expect(active.length).toBe(1);
+    expect(active[0].getAttribute('data-state')).toBe('loading');
+  });
 });
 
 describe('DemoSection reset', () => {
